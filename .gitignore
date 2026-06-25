@@ -1,0 +1,64 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+build/
+dist/
+.installed.cfg
+*.egg
+
+# --- Virtual envs ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- uv ---
+.uv-cache/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# --- Testing / coverage ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# --- Runtime data (don't commit) ---
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/epg.xml
+data/*.log
+logs/
+
+# --- Secrets ---
+.env
+.env.local
+.env.*.local
+config/providers.local.yaml
+
+# --- Auto-generated scraped providers ---
+config/providers_scraped.yaml
+data/scraped_*.json
+data/scraped_*.m3u
+
+# --- OS ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

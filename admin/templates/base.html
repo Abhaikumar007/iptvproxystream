@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ProxyStream Admin{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/css@2/pico.min.css">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <link rel="stylesheet" href="/admin/static/style.css">
+</head>
+<body>
+    {% if admin_username %}
+    <!-- Mobile header (visible on small screens) -->
+    <div class="mobile-header">
+        <button class="sidebar-toggle" onclick="document.querySelector('.admin-sidebar').classList.toggle('open')" aria-label="Toggle menu">
+            &#9776;
+        </button>
+        <div class="brand">ProxyStream</div>
+        <span></span>
+    </div>
+
+    <div class="admin-wrapper">
+        <!-- Sidebar navigation -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">P</div>
+                <div class="brand-text">
+                    <span class="brand-name">ProxyStream</span>
+                    <span class="brand-sub">Admin Panel</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Overview</div>
+                <a href="/admin/" class="nav-item {% if current_page == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon">&#9632;</span>
+                    Dashboard
+                </a>
+
+                <div class="nav-section-label">Content</div>
+                <a href="/admin/channels-panel" class="nav-item {% if current_page == 'channels' %}active{% endif %}">
+                    <span class="nav-icon">&#9679;</span>
+                    Channels
+                </a>
+                <a href="/admin/vod-panel" class="nav-item {% if current_page == 'vod' %}active{% endif %}">
+                    <span class="nav-icon">&#9679;</span>
+                    VOD Library
+                </a>
+                <a href="/admin/epg-panel" class="nav-item {% if current_page == 'epg' %}active{% endif %}">
+                    <span class="nav-icon">&#9679;</span>
+                    EPG
+                </a>
+
+                <div class="nav-section-label">Management</div>
+                <a href="/admin/providers-panel" class="nav-item {% if current_page == 'providers' %}active{% endif %}">
+                    <span class="nav-icon">&#9881;</span>
+                    Providers
+                </a>
+                <a href="/admin/health-panel" class="nav-item {% if current_page == 'health' %}active{% endif %}">
+                    <span class="nav-icon">&#9829;</span>
+                    Health
+                </a>
+                <a href="/admin/settings-panel" class="nav-item {% if current_page == 'settings' %}active{% endif %}">
+                    <span class="nav-icon">&#9881;</span>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="user-info">{{ admin_username }}</span>
+                <form method="post" action="/admin/logout" style="margin:0">
+                    <button type="submit" class="button-small button-secondary" style="padding:0.25rem 0.6rem !important; font-size:0.72rem !important;">Logout</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="admin-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+    <!-- Login page (full width, no sidebar) -->
+    <main>
+        {% block login_content %}{% endblock %}
+    </main>
+    {% endif %}
+
+    {% block scripts %}{% endblock %}
+
+    <script>
+    // Close sidebar on mobile when clicking outside
+    document.addEventListener('click', function(e) {
+        var sidebar = document.querySelector('.admin-sidebar');
+        var toggle = document.querySelector('.sidebar-toggle');
+        if (sidebar && toggle && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
+            sidebar.classList.remove('open');
+        }
+    });
+    </script>
+</body>
+</html>

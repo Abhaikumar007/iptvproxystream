@@ -1,0 +1,44 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.so
+.Python
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# --- Virtual envs ---
+.venv/
+venv/
+env/
+
+# --- uv ---
+.uv-cache/
+
+# --- Caches ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- IDE ---
+.vscode/
+.idea/
+.git/
+.gitignore
+
+# --- Runtime data (mounted as volumes in container) ---
+data/
+logs/
+.env
+.env.*
+
+# --- Dev-only files ---
+tests/
+*.md
+!README.md
+Dockerfile
+docker-compose.yml
+.dockerignore

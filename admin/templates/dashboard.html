@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ProxyStream Admin{% endblock %}
+
+{% block content %}
+<h2>Dashboard</h2>
+
+<div class="grid grid-cols-4">
+    <article class="stat-card">
+        <header>Providers</header>
+        <strong class="stat-number">{{ providers_count }}</strong>
+        <footer><a href="/admin/providers-panel">Manage →</a></footer>
+    </article>
+
+    <article class="stat-card">
+        <header>Live Channels</header>
+        <strong class="stat-number">{{ channels_count }}</strong>
+        <footer><a href="/admin/channels-panel">Browse →</a></footer>
+    </article>
+
+    <article class="stat-card">
+        <header>VOD Titles</header>
+        <strong class="stat-number">{{ vod_count }}</strong>
+        <footer><a href="/admin/vod-panel">Browse →</a></footer>
+    </article>
+
+    <article class="stat-card">
+        <header>Series</header>
+        <strong class="stat-number">{{ series_count }}</strong>
+        <footer><a href="/admin/vod-panel">Browse →</a></footer>
+    </article>
+</div>
+
+<h3>Stream Health</h3>
+<div class="grid grid-cols-4">
+    <article class="stat-card">
+        <header>Healthy Sources</header>
+        <strong class="stat-number text-green">{{ health_snapshot.healthy_sources }}</strong>
+    </article>
+    <article class="stat-card">
+        <header>Degraded Sources</header>
+        <strong class="stat-number text-yellow">{{ health_snapshot.degraded_sources }}</strong>
+    </article>
+    <article class="stat-card">
+        <header>Unhealthy Sources</header>
+        <strong class="stat-number text-red">{{ health_snapshot.unhealthy_sources }}</strong>
+    </article>
+    <article class="stat-card">
+        <header>Active Cooldowns</header>
+        <strong class="stat-number">{{ active_cooldowns }}</strong>
+        <footer><a href="/admin/health-panel">Monitor →</a></footer>
+    </article>
+</div>
+
+<h3>EPG Status</h3>
+<article>
+    <div class="grid grid-cols-3">
+        <div>
+            <strong>Ready:</strong> {{ epg_status.ready }}
+        </div>
+        <div>
+            <strong>Channels:</strong> {{ epg_status.total_channels }}
+        </div>
+        <div>
+            <strong>Programmes:</strong> {{ epg_status.total_programmes }}
+        </div>
+    </div>
+    {% if epg_status.sources %}
+    <p><strong>Sources:</strong> {{ epg_status.sources.fetched|length }} fetched,
+       {{ epg_status.sources.failed|length }} failed</p>
+    {% endif %}
+    <footer><a href="/admin/epg-panel">Manage EPG →</a></footer>
+</article>
+
+<h3>Recent Failover Events</h3>
+<p>Total logged: {{ failover_events }}</p>
+<footer><a href="/admin/health-panel">View all →</a></footer>
+{% endblock %}

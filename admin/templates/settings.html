@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Settings — ProxyStream Admin{% endblock %}
+
+{% block content %}
+<h2>Settings</h2>
+<p>Settings are loaded from environment variables (or <code>.env</code>). Restart the server after changing.</p>
+
+<h3>Failover Thresholds</h3>
+<table>
+    <tbody>
+        <tr><td>Stall byte rate floor</td><td>{{ settings.stall_byte_rate_floor_bps }} B/s</td></tr>
+        <tr><td>Stall window</td><td>{{ settings.stall_window_seconds }}s</td></tr>
+        <tr><td>Upstream connect timeout</td><td>{{ settings.upstream_connect_timeout_seconds }}s</td></tr>
+        <tr><td>Upstream read timeout</td><td>{{ settings.upstream_read_timeout_seconds }}s</td></tr>
+        <tr><td>Rate limit cooldown</td><td>{{ settings.rate_limit_cooldown_seconds }}s</td></tr>
+        <tr><td>Failover cooldown</td><td>{{ settings.failover_cooldown_seconds }}s</td></tr>
+    </tbody>
+</table>
+
+<h3>Health Scoring</h3>
+<table>
+    <tbody>
+        <tr><td>Base score</td><td>{{ settings.health_base_score }}</td></tr>
+        <tr><td>Deduction: failover</td><td>-{{ settings.health_deduction_failover }}</td></tr>
+        <tr><td>Deduction: HTTP error</td><td>-{{ settings.health_deduction_http_error }}</td></tr>
+        <tr><td>Deduction: stall</td><td>-{{ settings.health_deduction_stall }}</td></tr>
+        <tr><td>Deduction: high latency</td><td>-{{ settings.health_deduction_high_latency }}</td></tr>
+        <tr><td>Recovery per clean window</td><td>+{{ settings.health_recovery_per_clean_window }}</td></tr>
+        <tr><td>Clean window duration</td><td>{{ settings.health_clean_window_seconds }}s</td></tr>
+        <tr><td>Full reset after</td><td>{{ settings.health_full_reset_after_seconds }}s</td></tr>
+    </tbody>
+</table>
+
+<h3>Fuzzy Matching</h3>
+<table>
+    <tbody>
+        <tr><td>Threshold</td><td>{{ settings.fuzzy_threshold }}%</td></tr>
+        <tr><td>Stripped suffixes</td><td>{{ settings.fuzzy_normalize_strip_suffixes | join(', ') }}</td></tr>
+    </tbody>
+</table>
+
+<h3>Proxy Access</h3>
+<table>
+    <tbody>
+        <tr><td>Proxy username</td><td><code>{{ settings.proxy_username }}</code></td></tr>
+        <tr><td>Proxy password</td><td><code>••••••••</code></td></tr>
+        <tr><td>Listen host</td><td>{{ settings.listen_host }}</td></tr>
+        <tr><td>Listen port</td><td>{{ settings.listen_port }}</td></tr>
+    </tbody>
+</table>
+
+<h3>EPG</h3>
+<table>
+    <tbody>
+        <tr><td>Refresh interval</td><td>{{ settings.epg_refresh_interval_seconds }}s ({{ settings.epg_refresh_interval_seconds // 3600 }}h)</td></tr>
+        <tr><td>Cache path</td><td><code>{{ settings.epg_cache_path }}</code></td></tr>
+    </tbody>
+</table>
+
+<h3>Admin</h3>
+<table>
+    <tbody>
+        <tr><td>Admin username</td><td><code>{{ settings.admin_username }}</code></td></tr>
+        <tr><td>Session max age</td><td>{{ settings.session_max_age_seconds }}s</td></tr>
+    </tbody>
+</table>
+
+<p><small>Change these via environment variables with the <code>PROXYSTREAM_</code> prefix, or edit <code>.env</code> and restart.</small></p>
+{% endblock %}

@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %}Providers — ProxyStream Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Providers</h1>
+    <div class="action-bar">
+        <button class="button-small" onclick="document.getElementById('provider-form').scrollIntoView({behavior:'smooth'})">Add New Provider</button>
+        <button hx-post="/admin/providers/reload"
+                hx-target="#provider-list"
+                hx-swap="innerHTML"
+                class="button-small">Reload from YAML</button>
+        <button hx-post="/admin/providers/evaluate"
+                hx-target="#eval-result"
+                hx-swap="innerHTML"
+                class="button-small">Run Health Check</button>
+    </div>
+</div>
+
+<div id="eval-result"></div>
+
+<div id="provider-list" class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Health</th>
+                <th>Failure Rate</th>
+                <th>Streams</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in providers %}
+            <tr style="{% if p.disabled %}opacity:0.6{% endif %}">
+                <td><code>{{ p.id }}</code></td>
+                <td>{{ p.name }}</td>
+                <td><span class="badge badge-{{ p.type }}">{{ p.type }}</span></td>
+                <td>
+                    {% if p.total_streams > 0 %}
+                    <span class="source-badge health-{% if p.health_verdict == 'healthy' %}green{% elif p.health_verdict == 'degraded' %}yellow{% else %}red{% endif %}">
+                        {{ p.health_score }}/100
+                    </span>
+                    <small class="text-dim">({{ p.health_verdict }})</small>
+                    {% else %}
+                    <span class="text-dim">no data</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if p.total_streams > 0 %}
+                    <span class="text-{% if p.failure_rate < 0.2 %}green{% elif p.failure_rate < 0.5 %}yellow{% else %}red{% endif %}">
+                        {{ (p.failure_rate * 100)|int }}%
+                    </span>
+                    {% else %}
+                    <span class="text-dim">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <small class="text-dim">
+                        {{ p.failed_streams }}/{{ p.total_streams }} failed
+                    </small>
+                </td>
+                <td>
+                    {% if p.disabled %}
+                    <span class="badge badge-error">DISABLED</span>
+                    {% if p.disabled_reason %}
+                    <small class="text-dim" style="display:block">{{ p.disabled_reason }}</small>
+                    {% endif %}
+                    {% else %}
+                    <span class="badge badge-ok">ACTIVE</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:0.25rem;flex-wrap:wrap">
+                        <button class="button-small"
+                                hx-get="/admin/providers/{{ p.id }}/test"
+                                hx-target="this"
+                                hx-swap="outerHTML"
+                                title="Test connection">Test</button>
+                        {% if p.disabled %}
+                        <button class="button-small"
+                                style="background:var(--green);border-color:var(--green);color:#fff"
+                                hx-post="/admin/providers/{{ p.id }}/enable"
+                                hx-target="closest tr"
+                                hx-swap="outerHTML"
+                                onclick="this.closest('tr').style.opacity='0.5'"
+                                title="Re-enable provider">Enable</button>
+                        {% else %}
+                        <button class="button-small button-danger"
+                                hx-post="/admin/providers/{{ p.id }}/disable"
+                                hx-target="closest tr"
+                                hx-swap="outerHTML"
+                                hx-confirm="Disable provider {{ p.name }}?"
+                                onclick="this.closest('tr').style.opacity='0.5'"
+                                title="Disable provider">Disable</button>
+                        {% endif %}
+                        <button class="button-small"
+                                onclick="editProvider('{{ p.id }}', '{{ p.name }}', '{{ p.type }}', {{ p.priority }}, {{ p.weight }})"
+                                title="Edit provider">Edit</button>
+                        <button class="button-small button-danger"
+                                hx-delete="/admin/providers/{{ p.id }}"
+                                hx-confirm="Delete provider {{ p.name }}? This cannot be undone."
+                                hx-target="closest tr"
+                                hx-swap="outerHTML swap:0.5s"
+                                onclick="this.closest('tr').style.opacity='0.5'"
+                                title="Delete provider">Delete</button>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="text-center text-dim">No providers configured. Use the form below to add one.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<hr>
+
+<h3 id="form-heading">Add New Provider</h3>
+
+<form id="provider-form"
+      hx-post="/admin/providers"
+      hx-target="#form-result"
+      hx-swap="innerHTML"
+      onsubmit="return prepareForm()">
+    <input type="hidden" id="form-mode" name="_mode" value="create">
+    <input type="hidden" id="form-original-id" value="">
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="p-id">ID <small>(alphanumeric, no spaces)</small></label>
+            <input type="text" id="p-id" name="id" required placeholder="my_provider">
+        </div>
+        <div class="form-group">
+            <label for="p-name">Name</label>
+            <input type="text" id="p-name" name="name" required placeholder="My Provider">
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="p-type">Type</label>
+            <select id="p-type" name="type" required onchange="updateTypeFields()">
+                <option value="" disabled selected>Choose type</option>
+                <option value="xtream">Xtream</option>
+                <option value="m3u">M3U URL</option>
+                <option value="stalker">Stalker Portal</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="p-enabled">Enabled</label>
+            <select id="p-enabled" name="enabled">
+                <option value="true" selected>Yes</option>
+                <option value="false">No</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="p-priority">Priority <small>(lower = tried first)</small></label>
+            <input type="number" id="p-priority" name="priority" value="100" required>
+        </div>
+        <div class="form-group">
+            <label for="p-weight">Weight</label>
+            <input type="number" id="p-weight" name="weight" value="1" required>
+        </div>
+    </div>
+
+    <!-- Xtream fields -->
+    <div id="fields-xtream" class="type-fields" style="display:none">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="p-server">Server URL</label>
+                <input type="url" id="p-server" name="server" placeholder="https://provider.example.com:8080">
+            </div>
+            <div class="form-group">
+                <label for="p-username">Username</label>
+                <input type="text" id="p-username" name="username" placeholder="your_username">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="p-password">Password</label>
+            <input type="text" id="p-password" name="password" placeholder="your_password">
+        </div>
+    </div>
+
+    <!-- M3U fields -->
+    <div id="fields-m3u" class="type-fields" style="display:none">
+        <div class="form-group">
+            <label for="p-url">M3U URL</label>
+            <input type="url" id="p-url" name="url" placeholder="http://provider.example.com/get.php?...">
+        </div>
+    </div>
+
+    <!-- Stalker fields -->
+    <div id="fields-stalker" class="type-fields" style="display:none">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="p-portal-url">Portal URL</label>
+                <input type="url" id="p-portal-url" name="portal_url" placeholder="http://portal.example.com/stalker_portal">
+            </div>
+            <div class="form-group">
+                <label for="p-mac">MAC Address</label>
+                <input type="text" id="p-mac" name="mac" placeholder="00:1A:79:00:00:00">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="p-timezone">Timezone</label>
+            <input type="text" id="p-timezone" name="timezone" value="Europe/London">
+        </div>
+    </div>
+
+    <div style="margin-top:1rem">
+        <button type="submit" id="btn-save" class="button-primary">Save Provider</button>
+        <button type="button" class="button-secondary" onclick="resetForm()">Cancel</button>
+    </div>
+
+    <div id="form-result" style="margin-top:1rem"></div>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateTypeFields() {
+    var t = document.getElementById('p-type').value;
+    document.querySelectorAll('.type-fields').forEach(function(el) {
+        el.style.display = 'none';
+    });
+    if (t) {
+        document.getElementById('fields-' + t).style.display = 'block';
+    }
+    var reqMap = {
+        xtream: ['server','username','password'],
+        m3u: ['url'],
+        stalker: ['portal_url','mac']
+    };
+    ['server','username','password','url','portal_url','mac'].forEach(function(id) {
+        var el = document.getElementById('p-' + id);
+        if (el) el.required = false;
+    });
+    if (reqMap[t]) {
+        reqMap[t].forEach(function(id) {
+            var el = document.getElementById('p-' + id);
+            if (el) el.required = true;
+        });
+    }
+}
+
+function resetForm() {
+    document.getElementById('provider-form').reset();
+    document.getElementById('form-mode').value = 'create';
+    document.getElementById('form-original-id').value = '';
+    document.getElementById('form-heading').textContent = 'Add New Provider';
+    document.getElementById('btn-save').textContent = 'Save Provider';
+    document.getElementById('p-id').disabled = false;
+    document.getElementById('form-result').innerHTML = '';
+    updateTypeFields();
+}
+
+function editProvider(id, name, type, priority, weight) {
+    resetForm();
+    document.getElementById('form-mode').value = 'edit';
+    document.getElementById('form-original-id').value = id;
+    document.getElementById('form-heading').textContent = 'Edit Provider: ' + name;
+    document.getElementById('btn-save').textContent = 'Update Provider';
+    document.getElementById('p-id').value = id;
+    document.getElementById('p-id').disabled = true;
+    document.getElementById('p-name').value = name;
+    document.getElementById('p-type').value = type;
+    document.getElementById('p-priority').value = priority;
+    document.getElementById('p-weight').value = weight;
+    updateTypeFields();
+    document.getElementById('provider-form').scrollIntoView({behavior:'smooth'});
+}
+
+function prepareForm() {
+    var form = document.getElementById('provider-form');
+    var payload = {};
+    var formData = new FormData(form);
+    formData.forEach(function(value, key) {
+        if (key === '_mode') return;
+        if (key === 'enabled') {
+            payload[key] = (value === 'true');
+        } else if (['priority','weight','token_refresh_interval_seconds','handshake_interval_seconds'].includes(key)) {
+            payload[key] = parseInt(value, 10) || 0;
+        } else if (value !== '') {
+            payload[key] = value;
+        }
+    });
+
+    var mode = document.getElementById('form-mode').value;
+    var originalId = document.getElementById('form-original-id').value;
+    var url = '/admin/providers';
+    var method = 'POST';
+    if (mode === 'edit' && originalId) {
+        url = '/admin/providers/' + originalId;
+        method = 'PUT';
+    }
+
+    fetch(url, {
+        method: method,
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+    }).then(function(r) {
+        return r.json().then(function(body) {
+            var resultDiv = document.getElementById('form-result');
+            if (r.ok) {
+                resultDiv.innerHTML = '<div class="alert alert-success">✓ ' + (body.status || 'ok') + ' — reloading page...</div>';
+                setTimeout(function() { window.location.reload(); }, 800);
+            } else {
+                resultDiv.innerHTML = '<div class="alert alert-error">✗ Error: ' + (body.error || 'unknown') + '</div>';
+            }
+        });
+    }).catch(function(e) {
+        document.getElementById('form-result').innerHTML = '<div class="alert alert-error">✗ Network error: ' + e + '</div>';
+    });
+
+    return false;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Channels — ProxyStream Admin{% endblock %}
+
+{% block content %}
+<h2>Channel Manager</h2>
+
+<form method="get" action="/admin/channels-panel" class="filter-bar">
+    <label>Category:
+        <select name="category_id">
+            <option value="">All</option>
+            {% for cat in categories %}
+            <option value="{{ cat.unified_id }}"
+                {% if cat.unified_id == current_category %}selected{% endif %}>
+                {{ cat.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Search:
+        <input type="text" name="q" value="{{ current_query }}" placeholder="Channel name...">
+    </label>
+    <button type="submit">Filter</button>
+    <a href="/admin/channels-panel" class="button-small">Clear</a>
+</form>
+
+<p>Showing {{ channels|length }} of {{ total }} channels</p>
+
+<table class="channel-table">
+    <thead>
+        <tr>
+            <th>Channel Name</th>
+            <th>tvg-id</th>
+            <th>Sources (Provider:Health)</th>
+            <th>Source Count</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ch in channels %}
+        <tr>
+            <td>{{ ch.name }}</td>
+            <td><code>{{ ch.epg_channel_id or '-' }}</code></td>
+            <td>
+                {% for src in ch.sources %}
+                <span class="source-badge
+                    {% if src.health_score >= 80 %}health-green
+                    {% elif src.health_score >= 50 %}health-yellow
+                    {% else %}health-red{% endif %}">
+                    {{ src.provider_id }}:{{ src.health_score }}
+                </span>
+                {% endfor %}
+            </td>
+            <td>{{ ch.sources_count }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No channels found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if total > limit %}
+<div class="pagination">
+    {% if offset > 0 %}
+    <a href="/admin/channels-panel?offset={{ offset - limit }}&limit={{ limit }}&category_id={{ current_category }}&q={{ current_query }}">← Previous</a>
+    {% endif %}
+    <span>Page {{ (offset // limit) + 1 }} of {{ ((total - 1) // limit) + 1 }}</span>
+    {% if offset + limit < total %}
+    <a href="/admin/channels-panel?offset={{ offset + limit }}&limit={{ limit }}&category_id={{ current_category }}&q={{ current_query }}">Next →</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

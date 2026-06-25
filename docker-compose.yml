@@ -1,0 +1,70 @@
+# =============================================================================
+# ProxyStream — docker-compose
+# Starts proxystream + redis. SQLite file and EPG cache persist in volumes.
+# Works on: Ubuntu VPS, Raspberry Pi 4+ (arm64), any Linux x86_64/arm64.
+# =============================================================================
+services:
+  proxystream:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: proxystream:0.1.0
+    container_name: proxystream
+    restart: unless-stopped
+    ports:
+      - "${PROXYSTREAM_LISTEN_PORT:-8080}:8080"
+    env_file:
+      - .env
+    environment:
+      # Override SQLite path to use mounted volume
+      PROXYSTREAM_SQLITE_PATH: /data/proxystream.db
+      PROXYSTREAM_EPG_CACHE_PATH: /data/epg.xml
+      PROXYSTREAM_REDIS_URL: redis://redis:6379/0
+    volumes:
+      - proxystream_data:/data
+      - ./config:/app/config:ro
+      # Optional: mount .env for live edits without rebuild
+      - ./.env:/app/.env:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - proxystream_net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    # Uncomment for resource limits on small VPS / Raspberry Pi
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 512M
+    #       cpus: "1.0"
+
+  redis:
+    image: redis:7-alpine
+    container_name: proxystream-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - proxystream_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+
+networks:
+  proxystream_net:
+    driver: bridge
+
+volumes:
+  proxystream_data:
+    driver: local
+  redis_data:
+    driver: local

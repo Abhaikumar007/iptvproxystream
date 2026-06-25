@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Login — ProxyStream Admin{% endblock %}
+
+{% block login_content %}
+<div class="login-container">
+    <article class="login-card">
+        <header>
+            <h2>ProxyStream Admin</h2>
+            <p>Sign in to manage your IPTV proxy</p>
+        </header>
+
+        {% if error %}
+        <blockquote class="error">{{ error }}</blockquote>
+        {% endif %}
+
+        <form method="post" action="/admin/login">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required autofocus>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Sign In</button>
+        </form>
+    </article>
+</div>
+{% endblock %}

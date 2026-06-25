@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}EPG Manager — ProxyStream Admin{% endblock %}
+
+{% block content %}
+<h2>EPG Manager</h2>
+
+<div class="grid grid-cols-3">
+    <article class="stat-card">
+        <header>Status</header>
+        <strong class="stat-number {% if epg_status.ready %}text-green{% else %}text-red{% endif %}">
+            {{ epg_status.ready if epg_status.ready else 'Not Ready' }}
+        </strong>
+    </article>
+    <article class="stat-card">
+        <header>Channels</header>
+        <strong class="stat-number">{{ epg_status.total_channels }}</strong>
+    </article>
+    <article class="stat-card">
+        <header>Programmes</header>
+        <strong class="stat-number">{{ epg_status.total_programmes }}</strong>
+    </article>
+</div>
+
+{% if epg_status.fetched_at %}
+<p>Last fetched: {{ epg_status.fetched_at }} ({{ epg_status.age_seconds }}s ago)</p>
+{% endif %}
+
+<div class="action-bar">
+    <button hx-post="/admin/epg/refresh"
+            hx-target="#epg-refresh-result"
+            hx-swap="innerHTML"
+            class="button-small">Force Refresh</button>
+</div>
+<div id="epg-refresh-result"></div>
+
+<h3>Sources</h3>
+<table>
+    <thead>
+        <tr><th>URL</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+        {% for url in epg_status.sources.configured %}
+        <tr>
+            <td><code>{{ url }}</code></td>
+            <td>
+                {% if url in epg_status.sources.fetched %}
+                <span class="badge badge-ok">OK</span>
+                {% elif url in epg_status.sources.failed %}
+                <span class="badge badge-failover">Failed: {{ epg_status.sources.failed[url] }}</span>
+                {% else %}
+                <span class="badge">Pending</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2">No EPG sources configured. Add URLs in <code>config/providers.yaml</code> under <code>epg_sources:</code></td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Add EPG Source</h3>
+<form method="post" action="/admin/epg/sources">
+    <input type="url" name="url" placeholder="https://example.com/epg.xml" required>
+    <button type="submit">Add Source</button>
+</form>
+{% endblock %}

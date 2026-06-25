@@ -1,0 +1,108 @@
+# =============================================================================
+# ProxyStream provider configuration
+# =============================================================================
+#
+# This file defines ALL upstream IPTV providers ProxyStream aggregates.
+#
+# Each provider has:
+#   - id:           short stable identifier (used in logs, health, dashboards)
+#   - name:         human-friendly display name
+#   - enabled:      false to keep configured but skip on startup
+#   - type:         xtream | m3u | stalker
+#   - priority:     lower number = tried first during failover (default 100)
+#   - weight:       tiebreaker among equal-priority providers (default 1)
+#
+# Then type-specific fields (see below).
+#
+# Reload: changes are picked up on restart, or via the admin panel's
+# "Reload providers" button.
+# =============================================================================
+
+providers:
+
+  # ---------------------------------------------------------------------------
+  # EXAMPLE 1 — Xtream Codes provider
+  # Uncomment and fill in credentials to enable.
+  # ---------------------------------------------------------------------------
+  # - id: starshare
+  #   name: "StarShare"
+  #   enabled: false
+  #   type: xtream
+  #   priority: 10
+  #   weight: 1
+  #   server: "https://example.com:8080"
+  #   username: "YOUR_USERNAME"
+  #   password: "YOUR_PASSWORD"
+  #   only_categories: []
+  #   exclude_categories: []
+
+  # ---------------------------------------------------------------------------
+  # EXAMPLE 2 — Xtream Codes provider
+  # ---------------------------------------------------------------------------
+  # - id: another_provider
+  #   name: "Another Provider"
+  #   enabled: false
+  #   type: xtream
+  #   priority: 20
+  #   weight: 1
+  #   server: "https://provider.example.com:8080"
+  #   username: "YOUR_USERNAME"
+  #   password: "YOUR_PASSWORD"
+
+  # ---------------------------------------------------------------------------
+  # EXAMPLE 3 — M3U URL provider (generic)
+  # ---------------------------------------------------------------------------
+  # - id: m3u_main
+  #   name: "M3U Main Playlist"
+  #   enabled: false
+  #   type: m3u
+  #   priority: 30
+  #   weight: 1
+  #   url: "https://example.com/get.php?username=USER&password=PASS&type=m3u_plus"
+  #   token_refresh_url: null
+  #   token_refresh_interval_seconds: 3600
+  #   headers: {}
+
+  # ---------------------------------------------------------------------------
+  # EXAMPLE 4 — Stalker Portal provider (MAC-based)
+  # ---------------------------------------------------------------------------
+  # - id: stalker_main
+  #   name: "Stalker Portal Main"
+  #   enabled: false
+  #   type: stalker
+  #   priority: 40
+  #   weight: 1
+  #   portal_url: "http://portal.example.com/stalker_portal"
+  #   mac: "00:1A:79:00:00:00"
+  #   timezone: "Europe/London"
+  #   serial_number: null
+  #   handshake_interval_seconds: 1800
+
+  # ---------------------------------------------------------------------------
+  # Add more providers below — any count, any protocol.
+  # ---------------------------------------------------------------------------
+  # - id: provider_x
+  #   name: "Provider X"
+  #   enabled: false
+  #   type: xtream
+  #   priority: 50
+  #   server: "https://provider-x.example.com"
+  #   username: "..."
+  #   password: "..."
+
+# =============================================================================
+# EPG sources (Phase 8)
+# =============================================================================
+epg_sources: []
+  # - "https://example.com/epg1.xml"
+  # - "https://example.com/epg2.xml"
+
+# =============================================================================
+# Proxy clients
+# =============================================================================
+# Credentials presented to TiviMate / IPTV Smarters / VLC / Kodi.
+# =============================================================================
+clients: []
+  # - username: "stream"
+  #   password: "stream"
+  #   notes: "Living room TV"

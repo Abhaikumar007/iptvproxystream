@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Stream Health — ProxyStream Admin{% endblock %}
+
+{% block content %}
+<h2>Stream Health Monitor</h2>
+
+<div class="grid grid-cols-4">
+    <article class="stat-card">
+        <header>Healthy</header>
+        <strong class="stat-number text-green">{{ health_snapshot.healthy_sources }}</strong>
+    </article>
+    <article class="stat-card">
+        <header>Degraded</header>
+        <strong class="stat-number text-yellow">{{ health_snapshot.degraded_sources }}</strong>
+    </article>
+    <article class="stat-card">
+        <header>Unhealthy</header>
+        <strong class="stat-number text-red">{{ health_snapshot.unhealthy_sources }}</strong>
+    </article>
+    <article class="stat-card">
+        <header>Active Cooldowns</header>
+        <strong class="stat-number">{{ cooldowns|length }}</strong>
+    </article>
+</div>
+
+<div class="action-bar">
+    <button hx-post="/admin/health/recover" hx-target="#health-status" hx-swap="innerHTML"
+            class="button-small">Force Recovery</button>
+    <button hx-post="/admin/cooldowns/clear" hx-target="this" hx-swap="outerHTML"
+            class="button-small">Clear All Cooldowns</button>
+    <button hx-post="/admin/health/clear" hx-target="this" hx-swap="outerHTML"
+            class="button-small">Clear Health Data</button>
+</div>
+
+<div id="health-status"></div>
+
+<h3>Active Cooldowns</h3>
+<table>
+    <thead>
+        <tr><th>Provider</th><th>Stream ID</th><th>Reason</th><th>Expires (s)</th><th>Detail</th></tr>
+    </thead>
+    <tbody>
+        {% for cd in cooldowns %}
+        <tr>
+            <td><code>{{ cd.provider_id }}</code></td>
+            <td><code>{{ cd.stream_id }}</code></td>
+            <td><span class="badge badge-failover">{{ cd.reason }}</span></td>
+            <td>{{ cd.expires_in_seconds }}</td>
+            <td>{{ cd.detail }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">No active cooldowns.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Recent Failover Events</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Timestamp</th>
+            <th>Channel</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Reason</th>
+            <th>Detail</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ev in events %}
+        <tr>
+            <td><small>{{ ev.timestamp }}</small></td>
+            <td>{{ ev.channel_name }}</td>
+            <td><code>{{ ev.from_provider }}</code></td>
+            <td><code>{{ ev.to_provider }}</code></td>
+            <td><span class="badge badge-failover">{{ ev.reason }}</span></td>
+            <td><small>{{ ev.detail }}</small></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No failover events logged.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

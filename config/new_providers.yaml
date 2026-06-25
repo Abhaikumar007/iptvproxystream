@@ -1,0 +1,38 @@
+# =============================================================================
+# ProxyStream — New/Additional Provider Templates
+# =============================================================================
+# Add new provider entries below. The admin panel also supports CRUD via UI.
+# =============================================================================
+
+providers:
+  # - id: new_xtream
+  #   name: "New Xtream Provider"
+  #   enabled: false
+  #   type: xtream
+  #   priority: 50
+  #   weight: 1
+  #   server: "http://server.example.com:80"
+  #   username: "user"
+  #   password: "pass"
+  #   only_categories: []
+  #   exclude_categories: []
+
+  # - id: new_m3u
+  #   name: "New M3U Provider"
+  #   enabled: false
+  #   type: m3u
+  #   priority: 50
+  #   weight: 1
+  #   url: "http://example.com/playlist.m3u"
+  #   token_refresh_interval_seconds: 3600
+
+  # - id: new_stalker
+  #   name: "New Stalker Provider"
+  #   enabled: false
+  #   type: stalker
+  #   priority: 50
+  #   weight: 1
+  #   portal_url: "http://portal.example.com/stalker_portal/c"
+  #   mac: "00:1A:79:00:00:00"
+  #   timezone: "Europe/London"
+  #   handshake_interval_seconds: 1800
